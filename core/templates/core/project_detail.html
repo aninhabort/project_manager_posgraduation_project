@@ -1,0 +1,174 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ project.name }} - Detalhes do Projeto{% endblock %}
+
+{% block content %}
+<!-- Cabeçalho do Projeto -->
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Projetos</a></li>
+                <li class="breadcrumb-item active">{{ project.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-5">
+            <i class="bi bi-folder-fill"></i> {{ project.name }}
+        </h1>
+        <span class="badge 
+            {% if project.status == 'PLANEJAMENTO' %}bg-secondary{% endif %}
+            {% if project.status == 'EM_ANDAMENTO' %}bg-primary{% endif %}
+            {% if project.status == 'CONCLUIDO' %}bg-success{% endif %}
+            {% if project.status == 'CANCELADO' %}bg-danger{% endif %}
+            fs-6">
+            {{ project.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<!-- Informações do Projeto -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informações</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ project.description }}</p>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-calendar-event"></i> Data de Início:</strong><br>
+                        {{ project.start_date|date:"d/m/Y" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="bi bi-calendar-check"></i> Data de Término:</strong><br>
+                        {% if project.end_date %}
+                            {{ project.end_date|date:"d/m/Y" }}
+                        {% else %}
+                            <span class="text-muted">Não definida</span>
+                        {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Colaboradores</h5>
+            </div>
+            <div class="card-body">
+                {% if project.collaborators.all %}
+                    <ul class="list-unstyled">
+                        {% for collaborator in project.collaborators.all %}
+                        <li class="mb-2">
+                            <i class="bi bi-person-circle"></i>
+                            {{ collaborator.get_full_name|default:collaborator.username }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">Nenhum colaborador atribuído</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tarefas do Projeto -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-task"></i> Tarefas ({{ tasks.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if tasks %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Status</th>
+                                    <th>Prioridade</th>
+                                    <th>Atribuído a</th>
+                                    <th>Vencimento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task in tasks %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ task.title }}</strong>
+                                        {% if task.description %}
+                                            <br><small class="text-muted">{{ task.description|truncatewords:10 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if task.status == 'PENDENTE' %}bg-secondary{% endif %}
+                                            {% if task.status == 'EM_PROGRESSO' %}bg-primary{% endif %}
+                                            {% if task.status == 'CONCLUIDA' %}bg-success{% endif %}
+                                            {% if task.status == 'BLOQUEADA' %}bg-danger{% endif %}">
+                                            {{ task.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if task.priority == 'BAIXA' %}bg-info{% endif %}
+                                            {% if task.priority == 'MEDIA' %}bg-warning{% endif %}
+                                            {% if task.priority == 'ALTA' %}bg-orange{% endif %}
+                                            {% if task.priority == 'URGENTE' %}bg-danger{% endif %}">
+                                            {{ task.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if task.assigned_to %}
+                                            <i class="bi bi-person"></i> {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                                        {% else %}
+                                            <span class="text-muted">Não atribuído</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if task.due_date %}
+                                            {{ task.due_date|date:"d/m/Y" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Nenhuma tarefa criada para este projeto.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'core:home' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+        <a href="/admin/core/project/{{ project.id }}/change/" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> Editar Projeto
+        </a>
+    </div>
+</div>
+{% endblock %}

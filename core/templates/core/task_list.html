@@ -1,0 +1,114 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Lista de Tarefas - Sistema de Gerenciamento{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-5">
+            <i class="bi bi-list-task"></i> Tarefas
+        </h1>
+        <p class="lead text-muted">Visualize todas as tarefas dos projetos</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="alert alert-info">
+            <strong><i class="bi bi-info-circle"></i> Total:</strong> {{ total_tasks }} tarefa(s)
+        </div>
+    </div>
+</div>
+
+<!-- Legenda -->
+<div class="row mb-3">
+    <div class="col-12">
+        <small class="text-muted">
+            <strong>Status:</strong>
+            <span class="badge bg-secondary">Pendente</span>
+            <span class="badge bg-primary">Em Progresso</span>
+            <span class="badge bg-success">Concluída</span>
+            <span class="badge bg-danger">Bloqueada</span>
+        </small>
+    </div>
+</div>
+
+<!-- Tabela de Tarefas -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {% if tasks %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tarefa</th>
+                                    <th>Projeto</th>
+                                    <th>Status</th>
+                                    <th>Prioridade</th>
+                                    <th>Atribuído a</th>
+                                    <th>Vencimento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task in tasks %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ task.title }}</strong>
+                                        {% if task.description %}
+                                            <br><small class="text-muted">{{ task.description|truncatewords:15 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'core:project_detail' task.project.id %}" class="text-decoration-none">
+                                            <i class="bi bi-folder"></i> {{ task.project.name }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if task.status == 'PENDENTE' %}bg-secondary{% endif %}
+                                            {% if task.status == 'EM_PROGRESSO' %}bg-primary{% endif %}
+                                            {% if task.status == 'CONCLUIDA' %}bg-success{% endif %}
+                                            {% if task.status == 'BLOQUEADA' %}bg-danger{% endif %}">
+                                            {{ task.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if task.priority == 'BAIXA' %}bg-info text-dark{% endif %}
+                                            {% if task.priority == 'MEDIA' %}bg-warning text-dark{% endif %}
+                                            {% if task.priority == 'ALTA' %}bg-orange{% endif %}
+                                            {% if task.priority == 'URGENTE' %}bg-danger{% endif %}">
+                                            {{ task.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if task.assigned_to %}
+                                            <i class="bi bi-person-circle"></i> 
+                                            {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                                        {% else %}
+                                            <span class="text-muted">Não atribuído</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if task.due_date %}
+                                            <i class="bi bi-calendar-event"></i> {{ task.due_date|date:"d/m/Y" }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Nenhuma tarefa encontrada.</strong>
+                        Crie tarefas através do <a href="/admin/">painel administrativo</a>.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
